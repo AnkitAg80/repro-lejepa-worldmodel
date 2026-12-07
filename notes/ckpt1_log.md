@@ -32,3 +32,14 @@ Date 2026-12-07. Repo at upstream `de7503f`. All commands from repo root unless 
     and the re-run did not skip them. Fixed with `os.path.abspath`, deleted the stray dir, re-ran: 2 runs rc=0 (~35 s each),
     second launch printed `skip ... (done)` for both → resume works. `summary.json` written.
 11. Wrote `readme_ckpt1.md`, `notes/ckpt1_report.md`; local commit on `main`.
+
+## Review round (grok: pass with conditions; fix M1–M3)
+12. Patched `kaggle/run_audit.py`: identity+steps check for resume (M1), atomic `summary.json` and an unreadable-file-tolerant `summarize` (M2), exit 1 on child failure and per-group `n_seeds` print (M3).
+    Patched `experiments/run.py` `save_result` to write tmp + `os.replace` (M2). `git rm` of `notes/driver_smoke/`.
+13. Default path re-check (temp yaml, out `C:/tmp/lejepa_smoke/new2`): `mismatched keys vs pre-edit: [] | log equal: True`; no `.tmp` left behind.
+14. Driver tests, out `C:/tmp/lejepa_drv`, `--cell n2048 --modes lejepa --seeds 0`:
+    A `--steps 20`: 2 runs rc=0 (~33 s each), exit 0, `n_seeds=1 steps=[20]`.
+    B same command: both `skip (done, steps=20)`.
+    C `--dry_run` without `--steps`: both `stale (steps=20 != 20000 ...)`.
+    D truncated the wd=0 JSON to 200 bytes and added `junk.json`: wd=0.01 skipped, wd=0 `stale (unreadable); re-running` rc=0, `UNREADABLE result files: ['junk.json']`, no crash, 0 `.tmp` files.
+    E `--modes bogus`: rc=1, `FAILED 1 run(s)`, exit=1.

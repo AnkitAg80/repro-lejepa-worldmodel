@@ -1,8 +1,10 @@
 """Table 1 audit grid driver (reproduction addition). Local file only — not uploaded.
 
 Runs every (seed, weight_decay, mode) of one cell in configs/table1.yaml through
-experiments/run.py, one subprocess per run. Resume = a run whose JSON already
-exists is skipped, so re-launching after a Kaggle timeout continues the grid.
+experiments/run.py, one subprocess per run. Resume = a run is skipped only if its
+JSON parses and matches the expected N, batch, wd, seed, mode and steps; anything
+else (missing, partial, smoke-length) is re-run. Exit status is 1 if any child
+failed in this launch. Re-launching after a Kaggle timeout continues the grid.
 Seeds are the outer loop, so a partial grid still covers every (mode, wd).
 
     python kaggle/run_audit.py --cell n2048                       # full N=2048 grid
@@ -28,21 +30,45 @@ def run_name(N, mode, bs, wd, seed):  # must match run.py naming with tag_hparam
     return f"N={N}_{mode}_bs={bs}_wd={wd:g}_seed={seed}"
 
 
+def load_json(path):
+    """Parsed dict, or None if missing/partial/unreadable."""
+    try:
+        with open(path) as f:
+            r = json.load(f)
+        return r if isinstance(r, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
+def atomic_json(obj, path):
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(obj, f, indent=2)
+    os.replace(tmp, path)
+
+
+def is_done(r, **want):
+    return r is not None and all(r.get(k) == v for k, v in want.items())
+
+
 def summarize(res_dir, out_path):
-    groups = {}
+    groups, bad = {}, []
     for f in sorted(os.listdir(res_dir)):
         if f.endswith(".json"):
-            r = json.load(open(os.path.join(res_dir, f)))
+            r = load_json(os.path.join(res_dir, f))
+            if r is None or "mode" not in r or "weight_decay" not in r:
+                bad.append(f); continue
             groups.setdefault(f"{r['mode']}_wd={r['weight_decay']:g}", []).append(r)
-    summary = {}
+    summary = {"_unreadable": bad} if bad else {}
     for g, rs in groups.items():
-        summary[g] = {"n_seeds": len(rs), "seeds": [r["seed"] for r in rs]}
+        summary[g] = {"n_seeds": len(rs), "seeds": [r["seed"] for r in rs],
+                      "steps": sorted({r.get("steps") for r in rs}, key=str)}
         for k in KEYS:
             v = [r[k] for r in rs if r.get(k) is not None]
             if v:
                 summary[g][k] = {"mean": statistics.mean(v),
                                  "std": statistics.stdev(v) if len(v) > 1 else 0.0}
-    json.dump(summary, open(out_path, "w"), indent=2)
+    atomic_json(summary, out_path)
     return summary
 
 
@@ -58,7 +84,9 @@ def main():
     p.add_argument("--dry_run", action="store_true")
     a = p.parse_args()
 
-    grid = yaml.safe_load(open(CFG))["grid"]
+    cfg = yaml.safe_load(open(CFG))
+    grid = cfg["grid"]
+    steps = a.steps if a.steps is not None else cfg["steps"]
     cell = grid["cells"][a.cell]
     N, bs = cell["N"], cell["batch_size"]
     modes = a.modes or cell.get("modes", grid["modes"])
@@ -72,11 +100,17 @@ def main():
 
     jobs = [(s, wd, m) for s in seeds for wd in wds for m in modes]
     print(f"cell={a.cell} N={N} bs={bs} jobs={len(jobs)} out={out}", flush=True)
+    failed = []
     for i, (seed, wd, mode) in enumerate(jobs):
         name = run_name(N, mode, bs, wd, seed)
-        if os.path.exists(os.path.join(res_dir, name + ".json")):
-            print(f"[{i+1}/{len(jobs)}] skip {name} (done)", flush=True)
+        path = os.path.join(res_dir, name + ".json")
+        r = load_json(path)
+        if is_done(r, N=N, batch_size=bs, weight_decay=wd, seed=seed, mode=mode, steps=steps):
+            print(f"[{i+1}/{len(jobs)}] skip {name} (done, steps={steps})", flush=True)
             continue
+        if os.path.exists(path):
+            why = "unreadable" if r is None else f"steps={r.get('steps')} != {steps} or id mismatch"
+            print(f"[{i+1}/{len(jobs)}] stale {name} ({why}); re-running", flush=True)
         cmd = [sys.executable, "run.py", "--config", CFG, "--N", str(N), "--seed", str(seed),
                "--mode", mode, "--weight_decay", str(wd), "--batch_size", str(bs),
                "--out", res_dir]
@@ -94,9 +128,20 @@ def main():
         with open(progress, "a") as pf:
             pf.write(json.dumps(rec) + "\n")
         print(f"    rc={rc} {rec['seconds']}s", flush=True)
+        if rc != 0:
+            failed.append(name)
 
     if not a.dry_run:
-        print(json.dumps(summarize(res_dir, os.path.join(out, "summary.json")), indent=1))
+        summary = summarize(res_dir, os.path.join(out, "summary.json"))
+        print(json.dumps(summary, indent=1))
+        for g, v in summary.items():
+            if g != "_unreadable":
+                print(f"group {g}: n_seeds={v['n_seeds']} steps={v['steps']}")
+        if summary.get("_unreadable"):
+            print(f"UNREADABLE result files: {summary['_unreadable']}")
+    if failed:
+        print(f"FAILED {len(failed)} run(s): {failed}", flush=True)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

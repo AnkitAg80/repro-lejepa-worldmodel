@@ -66,3 +66,19 @@ Each run = 20001 steps + 49 in-loop evals (every 100 steps below 1000, then ever
    same `--out /kaggle/working/lejepa_audit/n2048`. Re-launch the same command after a timeout to resume.
 2. Gate: compare `summary.json` ranking (lejepa ≈ whiten > infonce) under in-sample vs held-out and wd 0.01 vs 0.
 3. N=4096 + rescue on A100/L4 (`--cell n4096`, `--cell n4096_rescue`), or the reduced wd=0/3-seed version on T4.
+
+## Review fixes (grok review M1–M3, `paper_debate/reviews/lejepa_review.md`)
+- **M1** `kaggle/run_audit.py`: a run is skipped only if its JSON parses and matches the expected `N`, `batch_size`, `weight_decay`, `seed`, `mode` and `steps`. Anything else is reported `stale` and re-run. Verified: a 20-step JSON is reported stale when the full 20000-step grid is planned.
+- **M2** `experiments/run.py` `save_result` and the driver's `summary.json` both write to `<file>.tmp` and then `os.replace`. `summarize` lists unreadable files under `_unreadable` and keeps going. Verified with a truncated result (re-run) and a junk `.json` (flagged, no crash).
+- **M3** the driver exits 1 if any child failed in this launch, and prints `n_seeds` and `steps` per group. Verified: a bogus mode gives rc=1 and exit=1.
+- Deleted `notes/driver_smoke/` (20-step results with real N=2048 file names). Driver tests now write only under `C:/tmp/lejepa_drv`.
+- Default path re-checked after the fixes: no key differs from the pre-edit JSON, and the in-loop `log` is identical.
+- Not fixed (out of scope; noted in the review as Low): L1 `K: 3` has no effect at N>32. L2 the rescue cell is 6 runs (wd axis), and the paper's number is the `wd=0` half. L5 an empty `--modes/--wds/--seeds` list runs nothing.
+
+## Conditions for the verdict (copied from grok's review)
+- Quote the `wd=0` group for the paper. Keep `wd=0.01` as the released-code control. Do not pool them.
+- Quote in-sample `r2_hz` for Table 1. Report held-out beside it. A held-out drop is not a miss of the table.
+- Require `n_seeds` of 5 (3 for the dagger) in the `wd=0` groups, and `steps` of 20000 inside those JSON files. Ignore driver exit status.
+- Use a fresh `--out`. Do not resume from `notes/driver_smoke`.
+- Do not describe the run as best-of-3, and do not describe the learning-rate schedule as a warmup.
+- N=4096 batch 256 is 30 runs and the builder's own estimate is about 35–40 T4-hours (`notes/ckpt1_report.md`). That estimate was not remeasured here. The N=64 smoke peak was 82 MB. Throughput, the 1.5 GB probes, and the T4-hour figures in the checkpoint-1 report stay builder-reported.

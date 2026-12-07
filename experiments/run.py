@@ -273,8 +273,10 @@ def save_result(result, arrays, out_dir, fname_base, save_pt=False):
     """Save JSON always; .pt with arrays/model only when requested."""
     # JSON
     json_path = os.path.join(out_dir, fname_base + ".json")
-    with open(json_path, "w") as f:
+    # Atomic write (audit addition): a kill mid-dump never leaves a partial JSON.
+    with open(json_path + ".tmp", "w") as f:
         json.dump(_jsonify(result), f, indent=2)
+    os.replace(json_path + ".tmp", json_path)
     print(f"Saved {fname_base}.json")
 
     # .pt (arrays + model) for 2d/ablation scatter plots
