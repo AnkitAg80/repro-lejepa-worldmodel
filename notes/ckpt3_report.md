@@ -1,0 +1,53 @@
+# LeJEPA checkpoint 3 report: Table 1, N=2048
+
+## Run
+
+Kaggle 2×T4, kernel `ankitag9818/lejepa-audit-n2048`. Grid: SIGReg (lejepa), VICReg (whiten) and InfoNCE × weight decay {0.01, 0} × seeds 0–4. Each run is 20,000 steps at batch 256. All 30 runs finished with `ok: true` in 2.77 h wall. Raw outputs are in `notes/kaggle_n2048/`.
+
+## Table 1 comparison
+
+Per the review conditions, the paper comparison uses the `wd=0` group (paper App. H.4) and in-sample `r2_hz`. Held-out R² is shown beside it. `wd=0.01` is the released-code control.
+
+| Method | Ours, wd=0, in-sample | Paper | Ours, wd=0, held-out | Ours, wd=0.01, in-sample |
+|---|---|---|---|---|
+| SIGReg | 0.999116 ± 2.0e-7 | 0.999043 ± 7.9e-7 | 0.998602 | 0.999131 |
+| VICReg | 0.999162 ± 2.0e-7 | 0.999094 ± 7.5e-7 | 0.998675 | 0.999177 |
+| InfoNCE (σ=1) | 0.707298 ± 1.2e-4 | 0.727140 ± 1.0e-4 | 0.537071 | 0.752061 |
+
+- **SIGReg and VICReg reproduce the qualitative claim (R² > 0.999).** Both are about 7e-5 above the paper's values, which is several of the paper's standard deviations. They agree to 4 decimals but are not identical.
+- **InfoNCE is 0.020 below the paper.** The diagnostic below explains why this number has no training behind it.
+
+## Finding: InfoNCE at N=2048, σ=1 never trains
+
+`experiments/diag_infonce.py` rebuilds the run with `run.py`'s seeding and inspects the encoder at init. Output: `notes/diag/infonce_init_N2048_s0.json`.
+
+| Seed 0, N=2048 | Value |
+|---|---|
+| R²(h→z), untrained encoder | 0.707265 |
+| R²(h→z) after 20k steps (Kaggle) | 0.707295 |
+| InfoNCE loss at init | 0.0 |
+| Gradient norm at init | 0.0 |
+| Mean scaled distance, negative minus positive pair | 6,097 nats |
+
+- **Why the gradient is zero:** the logit gap is about 6,100 nats, so the softmax is exactly one-hot in fp32.
+- **Seed check:** the Kaggle log shows the same R² and orthogonality error at every logged step from 0 to 20,000.
+- **What the paper's number measures:** the InfoNCE N=2048 value is the linear-probe R² of a random encoder. It changes with weight decay (0.707 → 0.752) only because decay shrinks the weights even with zero gradient.
+- **Consistency with the paper:** the paper reports InfoNCE at 0.727140 for N=2048 and 0.727111 for N=4096. Near-identical values across sizes fit a frozen encoder.
+- **Probe inflation:** the held-out R² is 0.537. Of the in-sample 0.707, about 0.17 is the affine probe overfitting (p/n ≈ 0.2).
+
+## Fix ablation: wider kernel, seed 0, 2,000 steps, wd=0
+
+Outputs: `notes/diag/infonce_sigma*_N2048_s0_2k.json`.
+
+| σ | Gradient norm at init | Loss, step 0 → 2000 | R²(h→z), step 0 → 2000 |
+|---|---|---|---|
+| 1 (paper) | 0 | 0 → 0 | 0.7073 → 0.7073 |
+| 11.31 (√(N/16)) | 6e-17 | 0 → 0 | 0.7073 → 0.7073 |
+| 45.25 (√N) | 0.218 | 2.65 → 0.095 | 0.7049 → **0.5546** |
+
+At σ=√N, InfoNCE trains: the loss falls 28×. But linear recovery gets **worse**, and the orthogonality error rises from 225 to 637. In this short run, a trainable InfoNCE solves instance discrimination without recovering the latent linearly. The ranking SIGReg ≈ VICReg ≫ InfoNCE holds. The paper's mechanism, "degrades at scale under fixed kernel width", is better described as "does not train at all at σ=1". The 2k-step result is an early trend. A full 20k-step run at σ=√N would confirm it.
+
+## Status
+
+- Done: N=2048 grid, InfoNCE saturation diagnosis, short σ ablation.
+- Open: 20k-step σ=√N run (local, about 25 min per seed). N=4096 cells (Kaggle A, about 25 T4-h reduced) and the batch-1024 rescue cell.
