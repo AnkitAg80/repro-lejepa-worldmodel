@@ -41,7 +41,7 @@ def load_json(path):
 
 
 def atomic_json(obj, path):
-    tmp = path + ".tmp"
+    tmp = f"{path}.{os.getpid()}.tmp"  # unique: two drivers may share one --out
     with open(tmp, "w") as f:
         json.dump(obj, f, indent=2)
     os.replace(tmp, path)
@@ -78,6 +78,7 @@ def main():
     p.add_argument("--out", default=None)
     p.add_argument("--steps", type=int, default=None, help="Override (smoke only)")
     p.add_argument("--log_every", type=int, default=None)
+    p.add_argument("--num_eval", type=int, default=None, help="Override (smoke only)")
     p.add_argument("--modes", nargs="*", default=None)
     p.add_argument("--wds", nargs="*", type=float, default=None)
     p.add_argument("--seeds", nargs="*", type=int, default=None)
@@ -118,6 +119,8 @@ def main():
             cmd += ["--steps", str(a.steps)]
         if a.log_every is not None:
             cmd += ["--log_every", str(a.log_every)]
+        if a.num_eval is not None:
+            cmd += ["--num_eval", str(a.num_eval)]
         print(f"[{i+1}/{len(jobs)}] run {name}", flush=True)
         if a.dry_run:
             print("   ", " ".join(cmd)); continue
