@@ -9,14 +9,14 @@ Usage:
     python run.py --config configs/grid.yaml --lamb 0.01 --rho 0.9 --seed 0
 """
 
-import argparse, os, json, yaml
+import argparse, os, json, time, yaml
 import torch
 import numpy as np
 
 from lejepa_id.mixing import MIXINGS_2D, make_coupling_mixing
 from lejepa_id.models import make_mlp_encoder, make_matched_encoder
 from lejepa_id.data import sample_latents, ou_augment
-from lejepa_id.metrics import compute_all_metrics, compute_recovery_metrics
+from lejepa_id.metrics import compute_all_metrics, compute_recovery_metrics, heldout_r2
 from lejepa_id.engine import train_and_evaluate
 
 
@@ -79,6 +79,9 @@ def resolve_run_spec(cfg, args):
         "mixing": cfg.get("mixing", "spiral"),
         "mode": cfg.get("mode", "lejepa"),
         "seed": args.seed,
+        # Audit additions (defaults reproduce the released code path)
+        "weight_decay": cfg.get("weight_decay", 0.01),   # torch AdamW default
+        "heldout_eval": cfg.get("heldout_eval", False),
     }
 
     if experiment in ("2d", "ablation"):
@@ -118,6 +121,16 @@ def resolve_run_spec(cfg, args):
                 spec[k] = run_cfg[k]
         spec["run_name"] = f"{run_name}_alpha={args.alpha:g}"
 
+    # Audit CLI overrides (None = keep config / released behaviour)
+    for k in ("weight_decay", "batch_size", "steps", "log_every", "num_eval"):
+        v = getattr(args, k, None)
+        if v is not None:
+            spec[k] = v
+    if getattr(args, "heldout", False):
+        spec["heldout_eval"] = True
+    # Tag file names with batch/wd only when asked, so original names are unchanged
+    if cfg.get("tag_hparams", False) or args.weight_decay is not None or args.batch_size is not None:
+        spec["run_name"] += f"_bs={spec['batch_size']}_wd={spec['weight_decay']:g}"
     return spec
 
 
@@ -128,6 +141,9 @@ def run_single(spec, device):
 
     torch.manual_seed(seed)
     np.random.seed(seed)
+    t0 = time.time()
+    if torch.cuda.is_available():
+        torch.cuda.reset_peak_memory_stats()
 
     # Build mixing
     mix_seed = seed
@@ -152,6 +168,7 @@ def run_single(spec, device):
         source_alpha=spec.get("source_alpha"),
         sigma=spec["sigma"],
         steps=spec["steps"], batch_size=spec["batch_size"], lr=spec["lr"],
+        weight_decay=spec.get("weight_decay", 0.01),
         z_eval=z_eval, log_every=spec["log_every"], device=device,
     )
     
@@ -171,6 +188,17 @@ def run_single(spec, device):
     final_metrics = compute_all_metrics(
         z_eval, mix_fn(z_eval), h_eval, h_prime, spec["rho"], N,
     )
+
+    # Held-out probe (audit addition): fit on one fresh sample, score on an
+    # independent fresh sample. Runs after training and after the original
+    # metrics, so it does not change any original number.
+    if spec.get("heldout_eval", False):
+        def _fresh():
+            z = sample_latents(spec["num_eval"], N, dist=spec["source_dist"],
+                               device=device, alpha=spec.get("source_alpha"))
+            with torch.no_grad():
+                return z, encoder(mix_fn(z))
+        final_metrics.update(heldout_r2(_fresh(), _fresh()))
 
     # Fixed-grid evaluation (cross-distribution comparable, only for 2D)
     if N == 2:
@@ -216,6 +244,12 @@ def run_single(spec, device):
         "batch_size": spec["batch_size"],
         "n_layers": n_layers,
         "hidden": spec.get("hidden", None),
+        "weight_decay": spec.get("weight_decay", 0.01),
+        "heldout_eval": spec.get("heldout_eval", False),
+        "num_eval": spec["num_eval"],
+        "wall_seconds": time.time() - t0,
+        "peak_mem_mb": (torch.cuda.max_memory_allocated() / 2**20
+                        if torch.cuda.is_available() else None),
         # Final metrics
         **final_metrics,
         "final_align": log["align"][-1],
@@ -262,6 +296,16 @@ def main():
     p.add_argument("--alpha", type=float, default=None, help="Gennorm shape (gennorm)")
     p.add_argument("--mode", type=str, default=None,
                help="Override mode (lejepa/whiten/infonce)")
+    # Audit additions (all default to None/False = released behaviour)
+    p.add_argument("--weight_decay", type=float, default=None,
+                   help="AdamW weight decay (code default 0.01; paper says 0)")
+    p.add_argument("--batch_size", type=int, default=None)
+    p.add_argument("--steps", type=int, default=None)
+    p.add_argument("--log_every", type=int, default=None)
+    p.add_argument("--num_eval", type=int, default=None)
+    p.add_argument("--heldout", action="store_true",
+                   help="Also report held-out probe R² (fit/score on fresh samples)")
+    p.add_argument("--out", type=str, default=None, help="Override output dir")
     args = p.parse_args()
 
     with open(args.config) as f:
@@ -271,7 +315,9 @@ def main():
     print(f"Device: {device}")
 
     spec = resolve_run_spec(cfg, args)
-    out_dir = cfg["out"]
+    print(f"weight_decay={spec['weight_decay']} batch_size={spec['batch_size']} "
+          f"steps={spec['steps']} heldout_eval={spec['heldout_eval']}")
+    out_dir = args.out or cfg["out"]
     os.makedirs(out_dir, exist_ok=True)
 
     experiment = cfg["experiment"]
@@ -306,6 +352,9 @@ def main():
         fname = f"{spec['run_name']}_seed={spec['seed']}"
         save_result(best_result, best_arrays, out_dir, fname, save_pt=False)
         print(f"  R²(h->z)={best_result['r2_hz']:.4f} orth={best_result['orth_err']:.4f}")
+        if "r2_hz_heldout" in best_result:
+            print(f"  R²(h->z) in-sample={best_result['r2_hz']:.6f} "
+                  f"held-out={best_result['r2_hz_heldout']:.6f}")
 
     else:
         # Single run

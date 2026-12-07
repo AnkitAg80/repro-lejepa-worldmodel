@@ -37,6 +37,7 @@ def train_and_evaluate(
     steps=20000,
     batch_size=256,
     lr=3e-3,
+    weight_decay=0.01,
     z_eval,
     log_every=100,
     device="cuda",
@@ -54,6 +55,8 @@ def train_and_evaluate(
         steps: total training steps
         batch_size: batch size (online data)
         lr: peak learning rate
+        weight_decay: AdamW weight decay. Default 0.01 = torch default, i.e. the
+            authors' released code path. Paper App. H.4 states 0.
         z_eval: (num_eval, N) fixed eval tensor
         log_every: eval frequency
         device: torch device string
@@ -63,7 +66,7 @@ def train_and_evaluate(
         log: dict of lists — training curves and periodic eval metrics
     """
     sigreg = SIGReg().to(device)
-    opt = torch.optim.AdamW(encoder.parameters(), lr=lr)
+    opt = torch.optim.AdamW(encoder.parameters(), lr=lr, weight_decay=weight_decay)
 
     # Precompute eval mixing (constant across training)
     x_eval = mix_fn(z_eval)

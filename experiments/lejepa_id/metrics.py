@@ -51,6 +51,23 @@ def compute_all_metrics(z, x, h, h_prime, rho, N):
     }
 
 
+def heldout_r2(fit, test):
+    """Out-of-sample affine-probe R² (added for the reproduction audit).
+
+    `fit` and `test` are (z, h) pairs drawn independently. The probe is fit by
+    lstsq on `fit` and scored on `test` with the same summed RSS/TSS formula as
+    bidirectional_r2. Returns R²(z->h), R²(h->z), keyed with `_heldout`."""
+    def _r2(x_fit, y_fit, x_test, y_test):
+        ones = lambda x: torch.ones(len(x), 1, device=x.device)
+        W = torch.linalg.lstsq(torch.cat([x_fit, ones(x_fit)], 1), y_fit).solution
+        pred = torch.cat([x_test, ones(x_test)], 1) @ W
+        ss_res = ((y_test - pred) ** 2).sum()
+        ss_tot = ((y_test - y_test.mean(0)) ** 2).sum()
+        return (1 - ss_res / ss_tot).item()
+    (zf, hf), (zt, ht) = fit, test
+    return {"r2_zh_heldout": _r2(zf, hf, zt, ht), "r2_hz_heldout": _r2(hf, zf, ht, zt)}
+
+
 def compute_recovery_metrics(z, h, N, suffix=""):
     """R² in both directions + orthogonality. Suffix appended to keys."""
     r2_zh, r2_hz = bidirectional_r2(z, h)
