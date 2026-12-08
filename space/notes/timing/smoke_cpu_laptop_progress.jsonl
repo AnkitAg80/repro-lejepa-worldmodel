@@ -1,0 +1,3 @@
+{"name": "N=2048_lejepa_bs=256_wd=0.01_seed=0", "rc": 0, "seconds": 142.1}
+{"name": "N=2048_whiten_bs=256_wd=0.01_seed=0", "rc": 0, "seconds": 140.7}
+{"name": "N=2048_infonce_bs=256_wd=0.01_seed=0", "rc": 0, "seconds": 160.8}

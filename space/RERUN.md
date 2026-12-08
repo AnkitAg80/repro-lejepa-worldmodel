@@ -11,14 +11,13 @@ One script runs a Table 1 cell end to end: `run_table1.py`. It calls `repro/kagg
 | `python run_table1.py --full --cell n4096_rescue` | N=4096 batch 1024, SIGReg (Table 1 †) | GPU |
 
 **CPU-only runs.** `run.py` uses CUDA whenever a GPU is visible. To force the CPU on a GPU machine, hide the GPU:
-`CUDA_VISIBLE_DEVICES=-1 python run_table1.py`. Use `-1` rather than an empty value: Windows drops empty environment variables, so `''` leaves the GPU visible. Each N=2048 run still builds 2048-wide models and probes 3,000 points, so smoke wall time depends heavily on the machine. Measured times for the default smoke:
-- about 7.4 min CPU-only on our laptop, two threads (`notes/ckpt4_report.md`);
-- 782 s on an independent checker's CPU, two threads (`paper_debate/verify/lejepa_ckpt4_codex.md`, section 5);
-- about 80 s when the laptop's RTX 3050 GPU was visible.
+`CUDA_VISIBLE_DEVICES=-1 python run_table1.py`. Use `-1` rather than an empty value: Windows drops empty environment variables, so `''` leaves the GPU visible. Each N=2048 run still builds 2048-wide models and probes 3,000 points, so smoke wall time depends heavily on the machine. Measured times for the default smoke (each labelled with machine and source):
+- 443.6 s total, 3 runs, CPU only, two threads. Machine: Intel i7-12700H laptop, Windows 11. Source: sum of `seconds` in `notes/timing/smoke_cpu_laptop_progress.jsonl`; the per-run logs in `notes/timing/smoke_cpu_laptop_runs/` show `Device: cpu`.
+- 782.5 s, CPU only, two threads. Machine: the independent checker's (Codex) Windows machine. Source: `paper_debate/verify/lejepa_ckpt4_codex.md`, section 5, in the lane repo.
 
-**Measured cost of our runs** (Kaggle 2×T4, two drivers in parallel, `wall_hours` in the status files):
-- N=2048 grid, 30 runs: 2.77 h wall, about 5.5 T4-hours (`notes/kaggle_n2048/entry_status.json`).
-- N=4096 batch 256 (wd=0) plus rescue: 7.06 h wall, about 14 T4-hours (`notes/kaggle_n4096/entry_status.json`).
+**Measured cost of our runs.** Machine: Kaggle 2×T4, two drivers in parallel. Source: `wall_hours` in each `entry_status.json`. T4-hours = 2 × wall hours.
+- N=2048 grid, 30 runs: `wall_hours` 2.766 (`notes/kaggle_n2048/entry_status.json`).
+- N=4096 batch 256 (wd=0) plus rescue: `wall_hours` 7.056 (`notes/kaggle_n4096/entry_status.json`).
 
 The Kaggle entry script we used is `repro/kaggle/entry.py`.
 

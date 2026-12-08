@@ -1,0 +1,9 @@
+Device: cpu
+weight_decay=0.01 batch_size=256 steps=10 heldout_eval=True
+
+  Encoder 1/1 (seed=0)
+  step     0 | lr=3.0e-03 align=2.98e-01 sig=106.5 R²(h->z)=0.8833 orth=320.0160
+    R²(h->z)=0.8836 orth=285.1288 loss=0.275549
+Saved N=2048_lejepa_bs=256_wd=0.01_seed=0.json
+  R²(h->z)=0.8836 orth=285.1288
+  R²(h->z) in-sample=0.883592 held-out=-0.159334

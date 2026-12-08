@@ -23,7 +23,7 @@ FILES = (
        ("notes/verdict_public.md", "space/notes/verdict_public.md"),
        ("notes/paper_table1.json", "space/notes/paper_table1.json")]
 )
-DIRS = [(f"notes/{d}", f"space/notes/{d}") for d in ("kaggle_n2048", "kaggle_n4096", "diag")]
+DIRS = [(f"notes/{d}", f"space/notes/{d}") for d in ("kaggle_n2048", "kaggle_n4096", "diag", "timing")]
 
 
 def pairs():

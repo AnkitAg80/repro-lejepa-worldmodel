@@ -1,0 +1,144 @@
+mode: SMOKE (pipeline check only, not comparable to Table 1)
+$ python repro\kaggle\run_audit.py --cell n2048 --steps 10 --log_every 10 --seeds 0 --wds 0.01 --num_eval 3000 --out C:\Users\ankit\Downloads\neurips\repos\lejepa\space\outputs\n2048_smoke
+cell=n2048 N=2048 bs=256 jobs=3 out=C:\Users\ankit\Downloads\neurips\repos\lejepa\space\outputs\n2048_smoke
+[1/3] run N=2048_lejepa_bs=256_wd=0.01_seed=0
+    rc=0 142.1s
+[2/3] run N=2048_whiten_bs=256_wd=0.01_seed=0
+    rc=0 140.7s
+[3/3] run N=2048_infonce_bs=256_wd=0.01_seed=0
+    rc=0 160.8s
+{
+ "infonce_wd=0.01": {
+  "n_seeds": 1,
+  "seeds": [
+   0
+  ],
+  "steps": [
+   10
+  ],
+  "r2_hz": {
+   "mean": 0.8832036256790161,
+   "std": 0.0
+  },
+  "r2_hz_heldout": {
+   "mean": -0.1611475944519043,
+   "std": 0.0
+  },
+  "r2_zh": {
+   "mean": 0.9384787678718567,
+   "std": 0.0
+  },
+  "r2_zh_heldout": {
+   "mean": 0.3893488049507141,
+   "std": 0.0
+  },
+  "orth_err": {
+   "mean": 325.77508544921875,
+   "std": 0.0
+  },
+  "procrustes_mse": {
+   "mean": 3093.083984375,
+   "std": 0.0
+  },
+  "final_loss": {
+   "mean": 0.0,
+   "std": 0.0
+  },
+  "wall_seconds": {
+   "mean": 147.18371105194092,
+   "std": 0.0
+  }
+ },
+ "lejepa_wd=0.01": {
+  "n_seeds": 1,
+  "seeds": [
+   0
+  ],
+  "steps": [
+   10
+  ],
+  "r2_hz": {
+   "mean": 0.8835917711257935,
+   "std": 0.0
+  },
+  "r2_hz_heldout": {
+   "mean": -0.15933358669281006,
+   "std": 0.0
+  },
+  "r2_zh": {
+   "mean": 0.9351698160171509,
+   "std": 0.0
+  },
+  "r2_zh_heldout": {
+   "mean": 0.35579532384872437,
+   "std": 0.0
+  },
+  "orth_err": {
+   "mean": 285.1287536621094,
+   "std": 0.0
+  },
+  "procrustes_mse": {
+   "mean": 2590.033935546875,
+   "std": 0.0
+  },
+  "final_loss": {
+   "mean": 0.27554893493652344,
+   "std": 0.0
+  },
+  "wall_seconds": {
+   "mean": 128.79693484306335,
+   "std": 0.0
+  }
+ },
+ "whiten_wd=0.01": {
+  "n_seeds": 1,
+  "seeds": [
+   0
+  ],
+  "steps": [
+   10
+  ],
+  "r2_hz": {
+   "mean": 0.8846324682235718,
+   "std": 0.0
+  },
+  "r2_hz_heldout": {
+   "mean": -0.1497403383255005,
+   "std": 0.0
+  },
+  "r2_zh": {
+   "mean": 0.933510422706604,
+   "std": 0.0
+  },
+  "r2_zh_heldout": {
+   "mean": 0.33837467432022095,
+   "std": 0.0
+  },
+  "orth_err": {
+   "mean": 261.4004821777344,
+   "std": 0.0
+  },
+  "procrustes_mse": {
+   "mean": 2330.52294921875,
+   "std": 0.0
+  },
+  "final_loss": {
+   "mean": 0.1494961529970169,
+   "std": 0.0
+  },
+  "wall_seconds": {
+   "mean": 128.4908790588379,
+   "std": 0.0
+  }
+ }
+}
+group infonce_wd=0.01: n_seeds=1 steps=[10]
+group lejepa_wd=0.01: n_seeds=1 steps=[10]
+group whiten_wd=0.01: n_seeds=1 steps=[10]
+
+Comparison (paper n=8N moved to our n=3000 by the p/n correction):
+group                       paper  predicted       ours   held-out seeds steps
+infonce_wd=0.01          0.727140   0.901043   0.883204  -0.161148     1 [10]
+lejepa_wd=0.01           0.999043   0.999653   0.883592  -0.159334     1 [10]
+whiten_wd=0.01           0.999094   0.999671   0.884632  -0.149740     1 [10]
+EXIT=0

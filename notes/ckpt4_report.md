@@ -67,3 +67,14 @@ Only the verified verdict from the corrected box in `notes/ckpt3_report.md`, as 
    - about 80 s with the GPU visible.
 
    The CPU-only switch is documented as `CUDA_VISIBLE_DEVICES=-1`, because an empty value is dropped on Windows.
+
+## Delta fixes (Codex delta check of 253cea8)
+1. **Timing literals.** Every timing now carries its source file and machine.
+   - `space/RERUN.md`:
+     - CPU smoke: 443.6 s, the sum of `notes/timing/smoke_cpu_laptop_progress.jsonl` on the i7-12700H laptop, 2 threads. The per-run logs in `notes/timing/smoke_cpu_laptop_runs/` show `Device: cpu`.
+     - Checker: 782.5 s on Codex's machine (its review §5).
+     - Kaggle: `wall_hours` values from `entry_status.json`.
+     - The "~80 s with GPU" line is dropped, because its log does not record the device.
+   - `build/README.md` now points to `build/test_workflow_laptop.log` (also in `notes/timing/`) instead of quoting times. That rerun: default 34.5 s, slowest allowed 37.2 s, both under the 60 s budget. Odd N was rejected.
+   - `notes/timing/` is vendored into the Space.
+2. **wd attribution.** `space/app.py` and `notes/verdict_public.md` now assign wd=0.01 to the N=2048 rows only and state that the rescue was run at wd=0.

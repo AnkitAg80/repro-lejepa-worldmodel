@@ -23,7 +23,7 @@ SIG, CURVE = R.sigma_curve()
 
 INTRO = """# LeJEPA (arXiv 2605.26379), Table 1: reproduction audit
 **Verdict: verified, for the N=2048 rows of Table 1 and the N=4096 batch-1024 rescue cell.**
-Our runs used the released weight decay 0.01 and a fixed eval set. The paper used 8N eval points (App. H.10).
+Our N=2048 rows used the released weight decay 0.01. The rescue cell was run at wd=0. All our runs used a fixed 10,000-point eval set, while the paper used 8N eval points (App. H.10).
 We move each paper value to our eval-set size with the p/n correction (column "Paper → our n") and compare.
 That makes this an **inferred comparison**: the exact wd=0.01 / 8N run was not performed.
 The *Verdict* tab lists the scope, the documented gaps, and what we do not claim."""

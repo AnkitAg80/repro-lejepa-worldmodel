@@ -12,7 +12,7 @@ pinned: false
 
 # LeJEPA identifiability audit, as a `gr.Workflow`
 
-This is a seven-node pipeline that rebuilds, at toy scale, the experiment behind LeJEPA's Table 1. It also audits how that experiment is measured. The pipeline is sized for a free 2-vCPU Space, but has not yet been timed on one. `test_workflow.py` runs the whole graph through its API, cold, on a laptop limited to 2 threads. It took 30.7 s with the default inputs and 32.8 s with the slowest inputs the nodes accept, and the test fails if either goes over 60 s. All training, losses, mixing, encoders and probes come from the repo's `lejepa_id` package (vendored in `lejepa_id/`); the nodes only wire and report.
+This is a seven-node pipeline that rebuilds, at toy scale, the experiment behind LeJEPA's Table 1. It also audits how that experiment is measured. The pipeline is sized for a free 2-vCPU Space, but has not yet been timed on one. `test_workflow.py` runs the whole graph through its API, cold, with 2 threads, at the default inputs and at the slowest inputs the nodes accept. The test fails if either takes over 60 s. Measured times are in `test_workflow_laptop.log`, recorded on an Intel i7-12700H laptop under Windows 11. All training, losses, mixing, encoders and probes come from the repo's `lejepa_id` package (vendored in `lejepa_id/`); the nodes only wire and report.
 
 ```
 N, seed, steps ─► make_world ─┬─► train_sigreg ──┐
