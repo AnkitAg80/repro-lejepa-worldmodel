@@ -47,7 +47,19 @@ Outputs: `notes/diag/infonce_sigma*_N2048_s0_2k.json`.
 
 At σ=√N, InfoNCE trains: the loss falls 28×. But linear recovery gets **worse**, and the orthogonality error rises from 225 to 637. In this short run, a trainable InfoNCE solves instance discrimination without recovering the latent linearly. The ranking SIGReg ≈ VICReg ≫ InfoNCE holds. The paper's mechanism, "degrades at scale under fixed kernel width", is better described as "does not train at all at σ=1". The 2k-step result is an early trend. A full 20k-step run at σ=√N would confirm it.
 
+### Full-length check: σ=√N, 20,000 steps, wd=0
+
+Logs: `notes/diag/infonce_sigma45_s*_20k.log`. Seed 0 output: `notes/diag/infonce_sigma45.2548_N2048_s0_20k.json`. The laptop ran out of memory and stopped the batch, so seed 1 ended at 18,000 of 20,000 steps and seed 2 never started.
+
+| Seed | Steps | Loss | R²(h→z) | Orthogonality error |
+|---|---|---|---|---|
+| 0 | 20,000 | 0.092 | 0.5414 | 635.1 |
+| 1 | 18,000 (of 20,000) | 0.093 | 0.5416 | 634.4 |
+
+The 2k-step trend holds at full length. With the kernel wide enough to train, InfoNCE's R² falls to about 0.54, below the 0.707 of the frozen random encoder. The two seeds agree within 2e-4.
+
 ## Status
 
 - Done: N=2048 grid, InfoNCE saturation diagnosis, short σ ablation.
-- Open: 20k-step σ=√N run (local, about 25 min per seed). N=4096 cells (Kaggle A, about 25 T4-h reduced) and the batch-1024 rescue cell.
+- Done: 20k-step σ=√N run, seed 0 complete, seed 1 at 18k steps.
+- Running: N=4096 wd=0 cells and the batch-1024 rescue cell, kernel `ankitag9818/lejepa-audit-n4096`.
