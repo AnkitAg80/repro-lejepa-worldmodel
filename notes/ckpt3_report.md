@@ -58,8 +58,27 @@ Logs: `notes/diag/infonce_sigma45_s*_20k.log`. Seed 0 output: `notes/diag/infonc
 
 The 2k-step trend holds at full length. With the kernel wide enough to train, InfoNCE's R² falls to about 0.54, below the 0.707 of the frozen random encoder. The two seeds agree within 2e-4.
 
+## Table 1, N=4096 (wd=0)
+
+Kaggle 2×T4, kernel `ankitag9818/lejepa-audit-n4096`, 7.06 h wall, all runs `ok`. Raw outputs are in `notes/kaggle_n4096/`. Batch 256 unless marked.
+
+| Method | Seeds | Ours, in-sample | Paper | Ours, held-out |
+|---|---|---|---|---|
+| SIGReg | 5 | 0.766004 ± 1.9e-3 | ≈0.663 | 0.326439 |
+| VICReg | 5 | 0.747807 ± 3.1e-3 | ≈0.652 | 0.275256 |
+| InfoNCE (σ=1) | 3 | 0.782634 ± 7.7e-5 | 0.727111 ± 2e-5 | 0.376107 |
+| SIGReg, batch 1024 (rescue †) | 3 | 0.999627 ± 1.8e-7 | 0.999449 | 0.998931 |
+
+- **Qualitative claim reproduces.** At batch 256 all three methods fail, and batch 1024 restores SIGReg to above 0.999.
+- **Failure values don't match the paper.** Ours are about 0.10 higher for SIGReg and VICReg, and 0.056 higher for InfoNCE. The InfoNCE values for N=2048 and N=4096 are nearly equal in the paper (0.7271) but differ in ours (0.707 vs 0.783). Because these values come from a random or frozen encoder, they depend on the init RNG and the probe, not on training.
+- **InfoNCE is frozen again.** The loss is 0 and R² and orthogonality error are identical at every logged step.
+- **SIGReg ends below its own init.** For seed 0, R² is 0.7824 at step 0 and 0.7667 at 20k, with a dip to 0.718. Training at batch 256 makes linear recovery slightly worse than the random encoder.
+- **The failure numbers are mostly probe inflation.** At N=4096, p/n ≈ 0.41. Held-out R² is 0.28 to 0.38, so roughly half of the paper's "≈0.65" is the affine probe fitting noise. On held-out R², the frozen InfoNCE encoder (0.376) beats trained SIGReg (0.326) and VICReg (0.275).
+- **The rescue is real.** The held-out R² is 0.9989, so batch 1024 truly fixes SIGReg.
+
 ## Status
 
 - Done: N=2048 grid, InfoNCE saturation diagnosis, short σ ablation.
 - Done: 20k-step σ=√N run, seed 0 complete, seed 1 at 18k steps.
-- Running: N=4096 wd=0 cells and the batch-1024 rescue cell, kernel `ankitag9818/lejepa-audit-n4096`.
+- Done: N=4096 wd=0 cells and the batch-1024 rescue cell.
+- Not run: the N=4096 wd=0.01 control and InfoNCE seeds 3–4 at N=4096. Both were cut for budget.

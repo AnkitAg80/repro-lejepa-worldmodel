@@ -1,0 +1,72 @@
+{
+  "ok": true,
+  "timed_out": false,
+  "driver_rcs": [
+    0,
+    0
+  ],
+  "gpus": [
+    "0",
+    "1"
+  ],
+  "jobs": [
+    [
+      [
+        "--cell",
+        "n4096",
+        "--modes",
+        "lejepa",
+        "whiten",
+        "--wds",
+        "0",
+        "--seeds",
+        "0",
+        "1",
+        "2"
+      ],
+      [
+        "--cell",
+        "n4096",
+        "--modes",
+        "infonce",
+        "--wds",
+        "0",
+        "--seeds",
+        "0",
+        "1",
+        "2"
+      ],
+      [
+        "--cell",
+        "n4096",
+        "--modes",
+        "lejepa",
+        "whiten",
+        "--wds",
+        "0",
+        "--seeds",
+        "3",
+        "4"
+      ]
+    ],
+    [
+      [
+        "--cell",
+        "n4096_rescue",
+        "--wds",
+        "0",
+        "--seeds",
+        "0",
+        "1",
+        "2"
+      ]
+    ]
+  ],
+  "wall_hours": 7.056,
+  "groups": {
+    "n4096/infonce_wd=0": 3,
+    "n4096/lejepa_wd=0": 5,
+    "n4096/whiten_wd=0": 5,
+    "n4096_rescue/lejepa_wd=0": 3
+  }
+}

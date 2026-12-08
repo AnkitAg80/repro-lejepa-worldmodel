@@ -1,0 +1,13 @@
+Device: cuda
+weight_decay=0.0 batch_size=256 steps=20000 heldout_eval=True
+
+  Encoder 1/1 (seed=0)
+  step     0 | lr=3.0e-03 align=2.98e-01 sig=103.8 R²(h->z)=0.7826 orth=320.9656
+  step  5000 | lr=3.0e-03 align=3.86e-01 sig=66.7 R²(h->z)=0.7170 orth=192.4132
+  step 10000 | lr=3.0e-03 align=3.74e-01 sig=70.0 R²(h->z)=0.7246 orth=231.4791
+  step 15000 | lr=1.5e-03 align=3.39e-01 sig=64.2 R²(h->z)=0.7407 orth=250.9578
+  step 20000 | lr=0.0e+00 align=3.29e-01 sig=61.2 R²(h->z)=0.7457 orth=233.3735
+    R²(h->z)=0.7457 orth=233.3735 loss=0.175840
+Saved N=4096_whiten_bs=256_wd=0_seed=0.json
+  R²(h->z)=0.7457 orth=233.3735
+  R²(h->z) in-sample=0.745697 held-out=0.270020
