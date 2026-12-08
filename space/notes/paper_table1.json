@@ -1,0 +1,18 @@
+{
+  "_source": "arXiv:2605.26379v2. Table 1 (R2(h->z), mean +- std over seeds) and Table 9 (N=4096 batch-256 cells, 3 decimals). Values as quoted in paper_debate/verify/lejepa_grok.md line 5 and checked against the PDF by the moderator.",
+  "_eval_points": "App. H.10: for N > 1250 the evaluation set grows to 8N points. App. H.4/H.5 say 10,000.",
+  "eval_points_rule": "8N",
+  "n2048": {
+    "lejepa": {"mean": 0.999043, "std": 7.9e-7, "where": "Table 1"},
+    "whiten": {"mean": 0.999094, "std": 7.5e-7, "where": "Table 1"},
+    "infonce": {"mean": 0.727140, "std": 1.0e-4, "where": "Table 1"}
+  },
+  "n4096": {
+    "lejepa": {"mean": 0.663, "std": 0.001, "where": "Table 9 (Table 1 shows 0.663 -> 0.999449 dagger)"},
+    "whiten": {"mean": 0.652, "std": 0.002, "where": "Table 9"},
+    "infonce": {"mean": 0.727111, "std": 2.0e-5, "where": "Table 1"}
+  },
+  "n4096_rescue": {
+    "lejepa": {"mean": 0.999449, "std": 2.0e-7, "where": "Table 1 dagger (batch 1024); Table 9 gives 0.99945 +- 2e-7"}
+  }
+}

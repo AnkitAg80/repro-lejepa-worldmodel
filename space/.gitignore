@@ -1,0 +1,5 @@
+outputs/
+__pycache__/
+# root .gitignore ignores results*/ and logs/; the Space needs the vendored ones
+!results*/
+!logs/

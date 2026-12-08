@@ -1,0 +1,46 @@
+# Table 1 audit cells (reproduction addition; not in the authors' repo).
+# Identical to configs/scaling.yaml except: held-out probe on, file names tagged
+# with batch size and weight decay, and the N=2048/4096 sweep below.
+#
+# python run.py --config configs/table1.yaml --N 2048 --seed 0 --mode lejepa --weight_decay 0
+# Grid driver: kaggle/run_audit.py reads the `grid` block.
+
+experiment: scaling
+out: results/table1
+
+# Data
+source_dist: gaussian
+num_eval: 10000
+
+# Training (shared) — App. H.4 values
+steps: 20000
+lr: 3.0e-3
+batch_size: 256
+rho: 0.95
+log_every: 500
+
+# Encoder
+encoder: matched
+n_layers: 4
+mode: lejepa
+
+lamb: 1.0e-6      # lejepa (SIGReg)
+lamb_whiten: 0.5  # whiten (VICReg row of Table 1)
+sigma: 1.0        # infonce
+
+mixing: coupling
+K: 3              # run.py forces K=1 for N>32 (released behaviour)
+
+# Audit additions
+heldout_eval: true
+tag_hparams: true
+# weight_decay unset -> 0.01 (released code). Axis is set per run via --weight_decay.
+
+grid:
+  modes: [lejepa, whiten, infonce]   # Table 1 rows: SIGReg, VICReg, InfoNCE
+  weight_decays: [0.01, 0.0]         # code default vs paper App. H.4
+  seeds: [0, 1, 2, 3, 4]
+  cells:
+    n2048:          {N: 2048, batch_size: 256}
+    n4096:          {N: 4096, batch_size: 256}
+    n4096_rescue:   {N: 4096, batch_size: 1024, modes: [lejepa], seeds: [0, 1, 2]}  # Table 1 dagger

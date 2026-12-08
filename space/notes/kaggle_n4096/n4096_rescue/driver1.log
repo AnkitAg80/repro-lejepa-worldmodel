@@ -1,0 +1,57 @@
+cell=n4096_rescue N=4096 bs=1024 jobs=3 out=/kaggle/working/lejepa_audit/n4096_rescue
+[1/3] run N=4096_lejepa_bs=1024_wd=0_seed=0
+    rc=0 3263.4s
+[2/3] run N=4096_lejepa_bs=1024_wd=0_seed=1
+    rc=0 3288.1s
+[3/3] run N=4096_lejepa_bs=1024_wd=0_seed=2
+    rc=0 3289.1s
+{
+ "lejepa_wd=0": {
+  "n_seeds": 3,
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "steps": [
+   20000
+  ],
+  "r2_hz": {
+   "mean": 0.9996273120244344,
+   "std": 1.8209519763612112e-07
+  },
+  "r2_hz_heldout": {
+   "mean": 0.9989306728045145,
+   "std": 6.203848121959367e-07
+  },
+  "r2_zh": {
+   "mean": 0.9996282458305359,
+   "std": 2.1490760299348766e-07
+  },
+  "r2_zh_heldout": {
+   "mean": 0.9989333351453146,
+   "std": 5.970390320347436e-07
+  },
+  "orth_err": {
+   "mean": 2.398051659266154,
+   "std": 0.0006107112419532788
+  },
+  "procrustes_mse": {
+   "mean": 2.4947652022043862,
+   "std": 0.0013454850885231255
+  },
+  "final_loss": {
+   "mean": 0.048980116844177246,
+   "std": 3.744059920687161e-05
+  },
+  "wall_seconds": {
+   "mean": 3277.690874735514,
+   "std": 14.556365493217857
+  },
+  "peak_mem_mb": {
+   "mean": 2321.6962890625,
+   "std": 0.0
+  }
+ }
+}
+group lejepa_wd=0: n_seeds=3 steps=[20000]

@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "timed_out": false,
+  "driver_rcs": [
+    0,
+    0
+  ],
+  "gpus": [
+    "0",
+    "1"
+  ],
+  "seed_split": [
+    [
+      "0",
+      "1",
+      "2"
+    ],
+    [
+      "3",
+      "4"
+    ]
+  ],
+  "wall_hours": 2.766,
+  "groups": {
+    "infonce_wd=0.01": 5,
+    "infonce_wd=0": 5,
+    "lejepa_wd=0.01": 5,
+    "lejepa_wd=0": 5,
+    "whiten_wd=0.01": 5,
+    "whiten_wd=0": 5
+  }
+}

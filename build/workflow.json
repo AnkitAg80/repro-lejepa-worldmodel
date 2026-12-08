@@ -1,0 +1,665 @@
+{
+ "schema_version": "2",
+ "name": "LeJEPA identifiability audit",
+ "runtime": {
+  "default": "client"
+ },
+ "references": [
+  {
+   "id": "ref_N",
+   "role": "reference",
+   "label": "N (latent dim, 4-64)",
+   "asset_type": "number",
+   "inputs": [
+    {
+     "id": "in",
+     "label": "N (latent dim, 4-64)",
+     "type": "number"
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out",
+     "label": "N (latent dim, 4-64)",
+     "type": "number"
+    }
+   ],
+   "data": {
+    "out": 16
+   },
+   "x": 40,
+   "y": 40,
+   "width": 220,
+   "height": 100
+  },
+  {
+   "id": "ref_seed",
+   "role": "reference",
+   "label": "seed",
+   "asset_type": "number",
+   "inputs": [
+    {
+     "id": "in",
+     "label": "seed",
+     "type": "number"
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out",
+     "label": "seed",
+     "type": "number"
+    }
+   ],
+   "data": {
+    "out": 0
+   },
+   "x": 40,
+   "y": 170,
+   "width": 220,
+   "height": 100
+  },
+  {
+   "id": "ref_steps",
+   "role": "reference",
+   "label": "training steps (20-1000)",
+   "asset_type": "number",
+   "inputs": [
+    {
+     "id": "in",
+     "label": "training steps (20-1000)",
+     "type": "number"
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out",
+     "label": "training steps (20-1000)",
+     "type": "number"
+    }
+   ],
+   "data": {
+    "out": 150
+   },
+   "x": 40,
+   "y": 300,
+   "width": 220,
+   "height": 100
+  },
+  {
+   "id": "ref_n_eval",
+   "role": "reference",
+   "label": "probe eval-set size n",
+   "asset_type": "number",
+   "inputs": [
+    {
+     "id": "in",
+     "label": "probe eval-set size n",
+     "type": "number"
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out",
+     "label": "probe eval-set size n",
+     "type": "number"
+    }
+   ],
+   "data": {
+    "out": 64
+   },
+   "x": 40,
+   "y": 430,
+   "width": 220,
+   "height": 100
+  },
+  {
+   "id": "ref_sigma_mult",
+   "role": "reference",
+   "label": "wide kernel: sigma = mult x sqrt(N)",
+   "asset_type": "number",
+   "inputs": [
+    {
+     "id": "in",
+     "label": "wide kernel: sigma = mult x sqrt(N)",
+     "type": "number"
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out",
+     "label": "wide kernel: sigma = mult x sqrt(N)",
+     "type": "number"
+    }
+   ],
+   "data": {
+    "out": 1.0
+   },
+   "x": 40,
+   "y": 560,
+   "width": 220,
+   "height": 100
+  }
+ ],
+ "operators": [
+  {
+   "id": "op_make_world",
+   "role": "operator",
+   "kind": "fn",
+   "source": "make_world",
+   "fn": "make_world",
+   "runtime": "client",
+   "label": "make_world",
+   "inputs": [
+    {
+     "id": "in_N",
+     "label": "N",
+     "type": "number",
+     "required": true
+    },
+    {
+     "id": "in_seed",
+     "label": "seed",
+     "type": "number",
+     "required": true
+    },
+    {
+     "id": "in_steps",
+     "label": "steps",
+     "type": "number",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out_0",
+     "label": "output",
+     "type": "text"
+    }
+   ],
+   "data": {},
+   "x": 340,
+   "y": 40,
+   "width": 240,
+   "height": 120
+  },
+  {
+   "id": "op_train_sigreg",
+   "role": "operator",
+   "kind": "fn",
+   "source": "train_sigreg",
+   "fn": "train_sigreg",
+   "runtime": "client",
+   "label": "train_sigreg",
+   "inputs": [
+    {
+     "id": "in_world",
+     "label": "world",
+     "type": "text",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out_0",
+     "label": "output",
+     "type": "text"
+    }
+   ],
+   "data": {},
+   "x": 640,
+   "y": 40,
+   "width": 240,
+   "height": 120
+  },
+  {
+   "id": "op_train_vicreg",
+   "role": "operator",
+   "kind": "fn",
+   "source": "train_vicreg",
+   "fn": "train_vicreg",
+   "runtime": "client",
+   "label": "train_vicreg",
+   "inputs": [
+    {
+     "id": "in_world",
+     "label": "world",
+     "type": "text",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out_0",
+     "label": "output",
+     "type": "text"
+    }
+   ],
+   "data": {},
+   "x": 640,
+   "y": 240,
+   "width": 240,
+   "height": 120
+  },
+  {
+   "id": "op_train_infonce",
+   "role": "operator",
+   "kind": "fn",
+   "source": "train_infonce",
+   "fn": "train_infonce",
+   "runtime": "client",
+   "label": "train_infonce",
+   "inputs": [
+    {
+     "id": "in_world",
+     "label": "world",
+     "type": "text",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out_0",
+     "label": "output",
+     "type": "text"
+    }
+   ],
+   "data": {},
+   "x": 640,
+   "y": 440,
+   "width": 240,
+   "height": 120
+  },
+  {
+   "id": "op_probe_auditor",
+   "role": "operator",
+   "kind": "fn",
+   "source": "probe_auditor",
+   "fn": "probe_auditor",
+   "runtime": "client",
+   "label": "probe_auditor",
+   "inputs": [
+    {
+     "id": "in_world",
+     "label": "world",
+     "type": "text",
+     "required": true
+    },
+    {
+     "id": "in_sigreg",
+     "label": "sigreg",
+     "type": "text",
+     "required": true
+    },
+    {
+     "id": "in_vicreg",
+     "label": "vicreg",
+     "type": "text",
+     "required": true
+    },
+    {
+     "id": "in_infonce",
+     "label": "infonce",
+     "type": "text",
+     "required": true
+    },
+    {
+     "id": "in_n_eval",
+     "label": "n_eval",
+     "type": "number",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out_0",
+     "label": "output",
+     "type": "markdown"
+    }
+   ],
+   "data": {},
+   "x": 940,
+   "y": 40,
+   "width": 240,
+   "height": 120
+  },
+  {
+   "id": "op_kernel_width",
+   "role": "operator",
+   "kind": "fn",
+   "source": "kernel_width",
+   "fn": "kernel_width",
+   "runtime": "client",
+   "label": "kernel_width",
+   "inputs": [
+    {
+     "id": "in_world",
+     "label": "world",
+     "type": "text",
+     "required": true
+    },
+    {
+     "id": "in_infonce",
+     "label": "infonce",
+     "type": "text",
+     "required": true
+    },
+    {
+     "id": "in_sigma_mult",
+     "label": "sigma_mult",
+     "type": "number",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out_0",
+     "label": "output",
+     "type": "markdown"
+    }
+   ],
+   "data": {},
+   "x": 940,
+   "y": 240,
+   "width": 240,
+   "height": 120
+  },
+  {
+   "id": "op_report",
+   "role": "operator",
+   "kind": "fn",
+   "source": "report",
+   "fn": "report",
+   "runtime": "client",
+   "label": "report",
+   "inputs": [
+    {
+     "id": "in_world",
+     "label": "world",
+     "type": "text",
+     "required": true
+    },
+    {
+     "id": "in_sigreg",
+     "label": "sigreg",
+     "type": "text",
+     "required": true
+    },
+    {
+     "id": "in_vicreg",
+     "label": "vicreg",
+     "type": "text",
+     "required": true
+    },
+    {
+     "id": "in_infonce",
+     "label": "infonce",
+     "type": "text",
+     "required": true
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out_0",
+     "label": "output",
+     "type": "markdown"
+    }
+   ],
+   "data": {},
+   "x": 940,
+   "y": 440,
+   "width": 240,
+   "height": 120
+  }
+ ],
+ "subjects": [
+  {
+   "id": "sub_report",
+   "role": "subject",
+   "label": "Three objectives",
+   "asset_type": "markdown",
+   "inputs": [
+    {
+     "id": "in",
+     "label": "Three objectives",
+     "type": "markdown"
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out",
+     "label": "Three objectives",
+     "type": "markdown"
+    }
+   ],
+   "data": {},
+   "x": 1300,
+   "y": 40,
+   "width": 420,
+   "height": 220
+  },
+  {
+   "id": "sub_probe_auditor",
+   "role": "subject",
+   "label": "Probe auditor",
+   "asset_type": "markdown",
+   "inputs": [
+    {
+     "id": "in",
+     "label": "Probe auditor",
+     "type": "markdown"
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out",
+     "label": "Probe auditor",
+     "type": "markdown"
+    }
+   ],
+   "data": {},
+   "x": 1300,
+   "y": 300,
+   "width": 420,
+   "height": 220
+  },
+  {
+   "id": "sub_kernel_width",
+   "role": "subject",
+   "label": "Kernel width",
+   "asset_type": "markdown",
+   "inputs": [
+    {
+     "id": "in",
+     "label": "Kernel width",
+     "type": "markdown"
+    }
+   ],
+   "outputs": [
+    {
+     "id": "out",
+     "label": "Kernel width",
+     "type": "markdown"
+    }
+   ],
+   "data": {},
+   "x": 1300,
+   "y": 560,
+   "width": 420,
+   "height": 220
+  }
+ ],
+ "edges": [
+  {
+   "id": "e_ref_N_make_world_N",
+   "from_node_id": "ref_N",
+   "from_port_id": "out",
+   "to_node_id": "op_make_world",
+   "to_port_id": "in_N",
+   "type": "number"
+  },
+  {
+   "id": "e_ref_seed_make_world_seed",
+   "from_node_id": "ref_seed",
+   "from_port_id": "out",
+   "to_node_id": "op_make_world",
+   "to_port_id": "in_seed",
+   "type": "number"
+  },
+  {
+   "id": "e_ref_steps_make_world_steps",
+   "from_node_id": "ref_steps",
+   "from_port_id": "out",
+   "to_node_id": "op_make_world",
+   "to_port_id": "in_steps",
+   "type": "number"
+  },
+  {
+   "id": "e_op_make_world_train_sigreg_world",
+   "from_node_id": "op_make_world",
+   "from_port_id": "out_0",
+   "to_node_id": "op_train_sigreg",
+   "to_port_id": "in_world",
+   "type": "text"
+  },
+  {
+   "id": "e_op_make_world_train_vicreg_world",
+   "from_node_id": "op_make_world",
+   "from_port_id": "out_0",
+   "to_node_id": "op_train_vicreg",
+   "to_port_id": "in_world",
+   "type": "text"
+  },
+  {
+   "id": "e_op_make_world_train_infonce_world",
+   "from_node_id": "op_make_world",
+   "from_port_id": "out_0",
+   "to_node_id": "op_train_infonce",
+   "to_port_id": "in_world",
+   "type": "text"
+  },
+  {
+   "id": "e_op_make_world_probe_auditor_world",
+   "from_node_id": "op_make_world",
+   "from_port_id": "out_0",
+   "to_node_id": "op_probe_auditor",
+   "to_port_id": "in_world",
+   "type": "text"
+  },
+  {
+   "id": "e_op_train_sigreg_probe_auditor_sigreg",
+   "from_node_id": "op_train_sigreg",
+   "from_port_id": "out_0",
+   "to_node_id": "op_probe_auditor",
+   "to_port_id": "in_sigreg",
+   "type": "text"
+  },
+  {
+   "id": "e_op_train_vicreg_probe_auditor_vicreg",
+   "from_node_id": "op_train_vicreg",
+   "from_port_id": "out_0",
+   "to_node_id": "op_probe_auditor",
+   "to_port_id": "in_vicreg",
+   "type": "text"
+  },
+  {
+   "id": "e_op_train_infonce_probe_auditor_infonce",
+   "from_node_id": "op_train_infonce",
+   "from_port_id": "out_0",
+   "to_node_id": "op_probe_auditor",
+   "to_port_id": "in_infonce",
+   "type": "text"
+  },
+  {
+   "id": "e_ref_n_eval_probe_auditor_n_eval",
+   "from_node_id": "ref_n_eval",
+   "from_port_id": "out",
+   "to_node_id": "op_probe_auditor",
+   "to_port_id": "in_n_eval",
+   "type": "number"
+  },
+  {
+   "id": "e_op_make_world_kernel_width_world",
+   "from_node_id": "op_make_world",
+   "from_port_id": "out_0",
+   "to_node_id": "op_kernel_width",
+   "to_port_id": "in_world",
+   "type": "text"
+  },
+  {
+   "id": "e_op_train_infonce_kernel_width_infonce",
+   "from_node_id": "op_train_infonce",
+   "from_port_id": "out_0",
+   "to_node_id": "op_kernel_width",
+   "to_port_id": "in_infonce",
+   "type": "text"
+  },
+  {
+   "id": "e_ref_sigma_mult_kernel_width_sigma_mult",
+   "from_node_id": "ref_sigma_mult",
+   "from_port_id": "out",
+   "to_node_id": "op_kernel_width",
+   "to_port_id": "in_sigma_mult",
+   "type": "number"
+  },
+  {
+   "id": "e_op_make_world_report_world",
+   "from_node_id": "op_make_world",
+   "from_port_id": "out_0",
+   "to_node_id": "op_report",
+   "to_port_id": "in_world",
+   "type": "text"
+  },
+  {
+   "id": "e_op_train_sigreg_report_sigreg",
+   "from_node_id": "op_train_sigreg",
+   "from_port_id": "out_0",
+   "to_node_id": "op_report",
+   "to_port_id": "in_sigreg",
+   "type": "text"
+  },
+  {
+   "id": "e_op_train_vicreg_report_vicreg",
+   "from_node_id": "op_train_vicreg",
+   "from_port_id": "out_0",
+   "to_node_id": "op_report",
+   "to_port_id": "in_vicreg",
+   "type": "text"
+  },
+  {
+   "id": "e_op_train_infonce_report_infonce",
+   "from_node_id": "op_train_infonce",
+   "from_port_id": "out_0",
+   "to_node_id": "op_report",
+   "to_port_id": "in_infonce",
+   "type": "text"
+  },
+  {
+   "id": "e_report_out",
+   "from_node_id": "op_report",
+   "from_port_id": "out_0",
+   "to_node_id": "sub_report",
+   "to_port_id": "in",
+   "type": "markdown"
+  },
+  {
+   "id": "e_probe_auditor_out",
+   "from_node_id": "op_probe_auditor",
+   "from_port_id": "out_0",
+   "to_node_id": "sub_probe_auditor",
+   "to_port_id": "in",
+   "type": "markdown"
+  },
+  {
+   "id": "e_kernel_width_out",
+   "from_node_id": "op_kernel_width",
+   "from_port_id": "out_0",
+   "to_node_id": "sub_kernel_width",
+   "to_port_id": "in",
+   "type": "markdown"
+  }
+ ],
+ "view": {
+  "default": "canvas"
+ }
+}
