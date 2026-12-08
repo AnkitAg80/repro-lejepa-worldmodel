@@ -1,4 +1,22 @@
-# LeJEPA checkpoint 3 report: Table 1, N=2048
+# LeJEPA checkpoint 3 report: Table 1
+
+> **Corrected after independent verification (2026-12-08).** Three checkers from three model families audited this report: Grok, Codex and Antigravity. Their reports are in `paper_debate/verify/lejepa_{grok,codex,agy}.md`, and the moderator checked the paper passages against the PDF. **This section replaces any conflicting statement below.** The original sections are kept as an audit trail.
+>
+> **Verified claims**
+> 1. **Table 1 reproduces essentially exactly** under the settings the published numbers imply: weight decay 0.01 (the released `AdamW` default) and an evaluation set of 8N points for N>1250 (App. H.10). Correcting our 10,000-point probe for p/n turns the paper values into these predictions:
+>    - SIGReg N=2048: 0.999130 predicted, 0.999131 ours.
+>    - VICReg N=2048: 0.999177 predicted, 0.999177 ours.
+>    - InfoNCE N=2048: 0.75203 predicted, 0.75206 ours.
+>    - Rescue N=4096: 0.999628 predicted, 0.999627 ours.
+> 2. **The paper's own documentation is inconsistent.** The App. H.4 table says weight decay 0 and 10,000 fixed eval points, and H.5 says 10,000 eval points. H.10 says 8N for N>1250, and the numbers match wd=0.01. Following the H.4 table does not give Table 1.
+> 3. **The released code lacks the Table 1 high-N configuration.** `configs/scaling.yaml` stops at N=1024 and has no 8N evaluation rule.
+> 4. **The tested wider kernel does not restore InfoNCE (C3, for the tested setup).** App. H.10 says per-dimension kernel tuning "would presumably restore performance". At σ=√N, N=2048, batch 256, wd=0, InfoNCE trains (loss 2.65 → 0.09), but in-sample R² falls to 0.54 and held-out R² falls from 0.537 to 0.315. Codex's lower-LR and fixed-scale controls do not change the direction. Untested: other widths, longer low-LR training, normalized embeddings. This is evidence against the conjecture at one width, not a refutation of tuning in general.
+> 5. **Under our protocol (wd=0, 10k eval points), the σ=1 InfoNCE runs are frozen at init.** The loss is 0 and the gradient is 0 in both FP32 and FP64, and the untrained probe gives R² 0.707305 vs the audit's 0.707298. The paper already states this mechanism (App. H.10 and the Table 8 caption: the loss saturates, "killing the gradient"), so this is a confirmation, not a new finding.
+>
+> **Withdrawn or restricted**
+> - ~~The paper's InfoNCE mechanism is wrong (C7).~~ Withdrawn. The paper states it.
+> - ~~Failure-cell gaps come from init RNG and library versions (C6).~~ Withdrawn. The gaps come from the eval-set size and weight decay.
+> - C4 and C5 (probe inflation; held-out InfoNCE 0.376 > SIGReg 0.326 > VICReg 0.275; SIGReg ending below its init on all 5 seeds) hold **only for our 10k-point protocol**. They say nothing about the paper's 8N numbers unless we re-run at 8N. Also, the in-sample minus held-out gap at the failure cells is about p/n, not (1−R²)·p/n.
 
 ## Run
 
