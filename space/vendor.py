@@ -20,7 +20,7 @@ FILES = (
        ("experiments/configs/table1.yaml", "space/repro/experiments/configs/table1.yaml"),
        ("kaggle/run_audit.py", "space/repro/kaggle/run_audit.py"),
        ("kaggle/entry.py", "space/repro/kaggle/entry.py"),
-       ("notes/ckpt3_report.md", "space/notes/ckpt3_report.md"),
+       ("notes/verdict_public.md", "space/notes/verdict_public.md"),
        ("notes/paper_table1.json", "space/notes/paper_table1.json")]
 )
 DIRS = [(f"notes/{d}", f"space/notes/{d}") for d in ("kaggle_n2048", "kaggle_n4096", "diag")]

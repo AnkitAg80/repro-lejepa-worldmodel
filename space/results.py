@@ -5,7 +5,7 @@ notes/paper_table1.json.
 
     python results.py   # print all tables (self-check)
 """
-import glob, json, os, re
+import ast, glob, json, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NOTES = os.path.join(HERE, "notes")
@@ -75,7 +75,7 @@ def table_n4096():
             if g is None:
                 continue
             pp = p[cell][m]
-            note = ("verified: matches the p/n prediction" if cell == "n4096_rescue" else
+            note = ("verified (inferred comparison via p/n; run at wd=0)" if cell == "n4096_rescue" else
                     "failure cell; numbers only valid under our 10k-point protocol, wd=0 (wd=0.01 not run)")
             rows.append([label, NAMES[m], f"{pp['mean']} ± {pp['std']:.0e}",
                          f"{predict(pp['mean'], N, n, 8 * N):.6f}", "%.6f ± %.1e" % _ms(g, "r2_hz"),
@@ -83,44 +83,69 @@ def table_n4096():
     return head, rows
 
 
+def run_meta(cell):
+    """Run settings read from a cell's per-run JSONs (for page captions)."""
+    rs = [_json(os.path.relpath(p, NOTES))
+          for p in sorted(glob.glob(os.path.join(NOTES, CELLS[cell][0], "results", "*.json")))]
+    seeds = {}
+    for r in rs:
+        seeds.setdefault(r["mode"], set()).add(r["seed"])
+    return {"runs": len(rs), "N": rs[0]["N"], "modes": sorted({r["mode"] for r in rs}),
+            "wds": sorted({r["weight_decay"] for r in rs}, reverse=True),
+            "steps": sorted({r["steps"] for r in rs}), "batch": sorted({r["batch_size"] for r in rs}),
+            "num_eval": sorted({r["num_eval"] for r in rs}),
+            "seeds": {m: sorted(v) for m, v in seeds.items()}}
+
+
+def _diag_log(rel):
+    """notes/diag/*.log: a JSON header (init stats) followed by one dict per logged step."""
+    text = open(os.path.join(NOTES, rel), encoding="utf-8").read()
+    head, end = json.JSONDecoder().raw_decode(text)
+    curve = [ast.literal_eval(l) for l in text[end:].splitlines() if l.strip()]
+    return head, curve
+
+
 def sigma_runs():
-    """InfoNCE kernel-width ablation, N=2048, seed 0, wd=0 (notes/diag)."""
+    """InfoNCE kernel-width ablation at N=2048, wd=0 (notes/diag)."""
     out = []
-    init = _json("diag/infonce_init_N2048_s0.json")
-    out.append({"sigma": init["sigma"], "steps": 20000, "source": "start: diag/infonce_init_N2048_s0.json (seed 0); end: kaggle_n2048 summary, infonce_wd=0, 5-seed mean",
-                "grad0": init["init_batch"]["grad_norm"], "gap0": init["init_batch"]["logit_gap"],
-                "loss": (init["init_batch"]["loss"], summary("n2048")["infonce_wd=0"]["final_loss"]["mean"]),
-                "r2": (init["init_r2_hz"], summary("n2048")["infonce_wd=0"]["r2_hz"]["mean"]), "curve": None})
-    for f in ("infonce_sigma11.3137_N2048_s0_2k.json", "infonce_sigma45.2548_N2048_s0_2k.json",
-              "infonce_sigma45.2548_N2048_s0_20k.json"):
-        d = _json("diag/" + f); c = d["curve"]
-        out.append({"sigma": d["sigma"], "steps": c[-1]["step"], "source": "diag/" + f,
+    init, s = _json("diag/infonce_init_N2048_s0.json"), summary("n2048")["infonce_wd=0"]
+    out.append({"sigma": init["sigma"], "seed": "start: 0; end: " + ",".join(map(str, s["seeds"])),
+                "steps": s["steps"][0], "grad0": init["init_batch"]["grad_norm"],
+                "gap0": init["init_batch"]["logit_gap"], "loss": (init["init_batch"]["loss"], s["final_loss"]["mean"]),
+                "r2": (init["init_r2_hz"], s["r2_hz"]["mean"]), "curve": None,
+                "source": "start: diag/infonce_init_N2048_s0.json; end: kaggle_n2048 summary infonce_wd=0 (seed mean)"})
+    runs = [(_json("diag/" + f), f) for f in ("infonce_sigma11.3137_N2048_s0_2k.json",
+            "infonce_sigma45.2548_N2048_s0_2k.json", "infonce_sigma45.2548_N2048_s0_20k.json")]
+    head, curve = _diag_log("diag/infonce_sigma45_s1_20k.log")
+    runs.append(({**head, "curve": curve}, "diag/infonce_sigma45_s1_20k.log (run stopped early: out of memory)"))
+    for d, src in runs:
+        c = d["curve"]
+        out.append({"sigma": d["sigma"], "seed": str(d["seed"]), "steps": c[-1]["step"],
                     "grad0": d["init_batch"]["grad_norm"], "gap0": d["init_batch"]["logit_gap"],
-                    "loss": (c[0]["loss"], c[-1]["loss"]), "r2": (c[0]["r2_hz"], c[-1]["r2_hz"]), "curve": c})
+                    "loss": (c[0]["loss"], c[-1]["loss"]), "r2": (c[0]["r2_hz"], c[-1]["r2_hz"]), "curve": c,
+                    "source": src if src.startswith("diag/") else "diag/" + src})
     return out
 
 
 def table_sigma():
-    head = ["σ", "Steps", "Grad norm at init", "Logit gap at init (nats)", "Loss start → end",
-            "R²(h→z) start → end", "Source"]
-    rows = [[f"{r['sigma']:g}", r["steps"], f"{r['grad0']:.2e}", f"{r['gap0']:.1f}",
+    head = ["σ", "Seed", "Steps", "Grad norm at init", "Logit gap at init (nats)", "Loss start → end",
+            "R²(h→z) in-sample, start → end", "Source"]
+    rows = [[f"{r['sigma']:g}", r["seed"], r["steps"], f"{r['grad0']:.2e}", f"{r['gap0']:.1f}",
              f"{abs(r['loss'][0]):.3g} → {abs(r['loss'][1]):.3g}", f"{r['r2'][0]:.4f} → {r['r2'][1]:.4f}",
              r["source"]] for r in sigma_runs()]
     return head, rows
 
 
 def sigma_curve():
-    """Rows (step, R², loss) of the 20k-step σ=√N run, for the plot."""
-    c = next(r for r in sigma_runs() if r["steps"] == 20000 and r["curve"])["curve"]
-    return [(p["step"], p["r2_hz"], p["loss"]) for p in c]
+    """The longest wide-kernel seed-0 run: (sigma, rows of (step, R², loss)) for the plot."""
+    r = max((r for r in sigma_runs() if r["curve"] and r["seed"] == "0"), key=lambda r: r["steps"])
+    return r["sigma"], [(p["step"], p["r2_hz"], p["loss"]) for p in r["curve"]]
 
 
 def verdict_md():
-    """The corrected verdict box at the top of notes/ckpt3_report.md, verbatim."""
-    with open(os.path.join(NOTES, "ckpt3_report.md"), encoding="utf-8") as f:
-        lines = f.read().splitlines()
-    box = [re.sub(r"^> ?", "", l) for l in lines if l.startswith(">")]
-    return "\n".join(box)
+    """Public verdict (notes/verdict_public.md), derived from the corrected box in ckpt3_report.md."""
+    with open(os.path.join(NOTES, "verdict_public.md"), encoding="utf-8") as f:
+        return f.read()
 
 
 def log_files():

@@ -18,7 +18,12 @@ for cell, m, g, N, tol in checks:
     diff = g["r2_hz"]["mean"] - pred
     print(f"{cell:13s} {m:8s} predicted {pred:.6f} ours {g['r2_hz']['mean']:.6f} diff {diff:+.1e}")
     assert abs(diff) < tol, (cell, m, diff)
-assert "Corrected after independent verification" in R.verdict_md()
+v = R.verdict_md()
+assert "Verdict: verified, for the N=2048 rows" in v and "inferred comparison" in v
+assert "~~" not in v and "C6" not in v and "C7" not in v, "withdrawn claims must not appear publicly"
+assert not os.path.exists(os.path.join(R.NOTES, "ckpt3_report.md")), "audit-trail report stays in the lane repo"
+for line in R.table_sigma()[1]:
+    print("sigma row:", line[:3], line[6])
 assert not R.failed_runs(), R.failed_runs()
 
 os.environ["GRADIO_ANALYTICS_ENABLED"] = "False"

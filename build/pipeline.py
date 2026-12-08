@@ -5,7 +5,7 @@ canvas can wire them and the server-side executor can run the graph. All trainin
 losses, mixing, encoders and probes come from the repo's `lejepa_id` package
 (vendored copy in ./lejepa_id); nothing here reimplements them.
 
-Toy scale on purpose (N=16, batch 128, ~200 steps, 2 CPU threads) so the whole graph
+Toy scale on purpose (default N=16, batch 128, 150 steps, 2 CPU threads) so the whole graph
 runs in under a minute on a free CPU Space. It illustrates the mechanisms behind
 Table 1; it does not reproduce Table 1 (see the reproduction Space for that).
 """
@@ -26,6 +26,9 @@ CACHE = os.path.join(tempfile.gettempdir(), "lejepa_workflow_cache")
 os.makedirs(CACHE, exist_ok=True)
 DEV = "cpu"
 RHO, LR, WD, BATCH, N_EVAL_TRAIN, N_TEST = 0.95, 3e-3, 0.01, 128, 2000, 4000
+# CPU envelope: the slowest allowed combination (N_MAX, STEPS_MAX, N_EVAL_MAX) is timed by
+# test_workflow.py and must finish the whole graph in under 60 s on 2 threads.
+N_MIN, N_MAX, STEPS_MIN, STEPS_MAX, N_EVAL_MAX, MULT_MIN, MULT_MAX = 4, 32, 20, 200, 2048, 0.25, 4.0
 MODES = {"sigreg": ("lejepa", 1e-6), "vicreg": ("whiten", 0.5), "infonce": ("infonce", None)}
 
 
@@ -92,8 +95,10 @@ def _train(world: str, name: str, sigma: float = 1.0) -> str:
 def make_world(N: int, seed: int, steps: int) -> str:
     """Synthetic world: Gaussian latents z in R^N, RealNVP coupling mixing x = g(z), OU views."""
     N, seed, steps = int(N), int(seed), int(steps)
-    if not (4 <= N <= 64 and 20 <= steps <= 1000):
-        raise ValueError("Keep 4 <= N <= 64 and 20 <= steps <= 1000 (CPU budget).")
+    if not (N_MIN <= N <= N_MAX and N % 2 == 0):  # coupling layers split z in half
+        raise ValueError(f"N must be even, {N_MIN}-{N_MAX}.")
+    if not STEPS_MIN <= steps <= STEPS_MAX:
+        raise ValueError(f"steps must be {STEPS_MIN}-{STEPS_MAX} (CPU budget).")
     spec = {"N": N, "seed": seed, "steps": steps}
     mix, _ = _seed_world(spec)
     z = sample_latents(N_EVAL_TRAIN, N, device=DEV)
@@ -121,7 +126,9 @@ def probe_auditor(world: str, sigreg: str, vicreg: str, infonce: str, n_eval: in
     """In-sample vs held-out affine-probe R²(h->z) for each encoder, and how the
     in-sample number inflates as the probe's eval set shrinks (p/n grows)."""
     spec, N = json.loads(world), json.loads(world)["N"]
-    n_eval = max(int(n_eval), N + 2)
+    n_eval = int(n_eval)
+    if not N + 2 <= n_eval <= N_EVAL_MAX:
+        raise ValueError(f"n_eval must be {N + 2}-{N_EVAL_MAX} (probe needs n > N+1; CPU budget).")
     torch.manual_seed(spec["seed"] + 1)
     sizes = sorted({n_eval, 2 * N, 4 * N, 8 * N, 32 * N, 128 * N})
     z_test = sample_latents(N_TEST, N, device=DEV)
@@ -153,7 +160,9 @@ def kernel_width(world: str, infonce: str, sigma_mult: float) -> str:
     """InfoNCE kernel width: logit gap and gradient at init grow/vanish with N at sigma=1;
     a width scaled with sqrt(N) keeps a gradient. Then trains the wide kernel at this N."""
     spec = json.loads(world); N = spec["N"]
-    mult = float(sigma_mult) if float(sigma_mult) > 0 else 1.0
+    mult = float(sigma_mult)
+    if not MULT_MIN <= mult <= MULT_MAX:
+        raise ValueError(f"sigma_mult must be {MULT_MIN}-{MULT_MAX}.")
     lines = [f"### Kernel width (InfoNCE), wide σ = {mult:g}·√N",
              "Init only, one batch of 128 (untrained encoder, same construction as Table 1):",
              "| N | σ | loss | grad norm | logit gap (nats) |", "|---|---|---|---|---|"]
@@ -170,10 +179,10 @@ def kernel_width(world: str, infonce: str, sigma_mult: float) -> str:
         lines.append(f"| {r['sigma']:.2f} | {c['total'][0]:.3g} → {c['total'][-1]:.3g} | "
                      f"{c['r2_hz'][0]:.4f} → {c['r2_hz'][-1]:.4f} |")
     lines.append("\nAt σ=1 the positive/negative logit gap grows with N. Once it is large, the fp32 softmax "
-                 "is one-hot and the loss and gradient are exactly 0, so the encoder never moves. The paper "
-                 "states this saturation mechanism (App. H.10). Our N=2048 Table 1 diagnostic measured a gap "
-                 "of about 6,100 nats and a zero gradient. The wider kernel trains here, but that does not mean "
-                 "it recovers z better. Compare its R² with the σ=1 row.")
+                 "is one-hot and the loss and its gradient are exactly 0. This is the saturation the paper "
+                 "describes in App. H.10. A zero objective gradient freezes the parameters only with wd=0. "
+                 f"This workflow trains with AdamW wd={WD}, whose decoupled decay still shrinks the weights. "
+                 "The wider kernel trains here, but that does not mean it recovers z better. Compare its R² with the σ=1 row.")
     return "\n".join(lines)
 
 
@@ -187,7 +196,7 @@ def report(world: str, sigreg: str, vicreg: str, infonce: str) -> str:
         c = r["curve"]
         md.append(f"| {r['name']} | {c['r2_hz'][0]:.4f} → {c['r2_hz'][-1]:.4f} | {c['total'][0]:.3g} → "
                   f"{c['total'][-1]:.3g} | {c['orth_err'][-1]:.3f} | {r['seconds']} |")
-    md.append("\nToy scale: illustrates the mechanisms, not the Table 1 numbers (20,000 steps, batch 256, N up to 4096).")
+    md.append("\nToy scale: illustrates the mechanisms, not the Table 1 numbers.")
     return "\n".join(md)
 
 

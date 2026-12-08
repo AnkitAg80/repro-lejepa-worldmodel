@@ -12,11 +12,11 @@ import pipeline as P
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 INPUTS = [  # free inputs: (id, label, default)
-    ("N", "N (latent dim, 4-64)", 16),
+    ("N", f"N (latent dim, even, {P.N_MIN}-{P.N_MAX})", 16),
     ("seed", "seed", 0),
-    ("steps", "training steps (20-1000)", 150),
-    ("n_eval", "probe eval-set size n", 64),
-    ("sigma_mult", "wide kernel: sigma = mult x sqrt(N)", 1.0),
+    ("steps", f"training steps ({P.STEPS_MIN}-{P.STEPS_MAX})", 150),
+    ("n_eval", f"probe eval-set size n (N+2 to {P.N_EVAL_MAX})", 64),
+    ("sigma_mult", f"wide kernel: sigma = mult x sqrt(N) ({P.MULT_MIN}-{P.MULT_MAX})", 1.0),
 ]
 MARKDOWN_OUT = {"probe_auditor", "kernel_width", "report"}
 OUTPUTS = [("report", "Three objectives"), ("probe_auditor", "Probe auditor"), ("kernel_width", "Kernel width")]

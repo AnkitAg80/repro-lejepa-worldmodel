@@ -39,11 +39,31 @@ Only the verified verdict from the corrected box in `notes/ckpt3_report.md`, as 
 | Check | Result |
 |---|---|
 | `space/test_space.py` | Predicted vs ours from the loaded data: SIGReg +6.6e-7, VICReg +7.3e-7, InfoNCE +3.7e-5, rescue −9.0e-7, all within tolerance. Verdict box present, no failed runs. App launched and served the page, then stopped. |
-| `space/run_table1.py` (default smoke, CPU) | 3 runs, rc=0, 34 + 24 + 22 s, comparison table printed. Exit 0. |
+| `space/run_table1.py` (default smoke) | **Correction:** the first run (34 + 24 + 22 s) actually used the laptop GPU, because `run.py` auto-selects CUDA. CPU-only rerun after review (`CUDA_VISIBLE_DEVICES=-1`, 2 threads): 3 runs, rc=0, 142.1 + 140.7 + 160.8 s, log shows `Device: cpu`. Exit 0. |
 | `build/test_workflow.py` | Launches the `gr.Workflow` app and runs the whole graph through the auto-generated API with defaults (N=16, 150 steps). All three outputs pass their asserts in **26.4 s** with 2 threads on the laptop. At 200 steps it took 35.5 s. |
 | `space/vendor.py --check` | All vendored files identical to their repo sources. |
 
 ## Not verified
 - **Canvas UI.** The canvas was not opened in a browser. The server accepted the graph (it registered the v2 endpoint) and the API run works, but I have not seen the canvas render it.
-- **Free Space speed.** The 2-vCPU timing is unmeasured. The 26 s figure is from a laptop restricted to 2 threads.
+- **Free Space speed.** The 2-vCPU timing is unmeasured. The workflow timings are from a laptop restricted to 2 threads.
 - **Torch pin.** torch 2.11.0 is pinned as a PyPI wheel (locally we used the cu128 build). The Space will install the default Linux wheel.
+
+## Review fixes (Codex review `paper_debate/verify/lejepa_ckpt4_codex.md`)
+1. **Typed numbers removed.** `build/pipeline.py` no longer embeds the N=2048 gap figure or the paper's run settings in its output prose. The Space captions load run counts, seeds, steps, batch and eval size from the run JSONs (`results.run_meta`). The σ ablation takes its steps from the summary. The plot title takes σ from the data. The seed-1 σ=√N row is parsed from its log (it stopped at 18,000 steps).
+2. **Public verdict.** New `notes/verdict_public.md`, derived from the corrected box:
+   - The headline is narrowed to the N=2048 rows plus the N=4096 batch-1024 rescue, labelled as an inferred p/n comparison. It states that the wd=0.01/8N run was not done, that the rescue used wd=0, and that the batch-256 wd=0.01 control is absent.
+   - C6/C7 are omitted.
+   - The two horizons are labelled: in-sample over 20k steps, and held-out in the checker's 500-update rerun.
+   - A zero objective gradient freezes parameters only with wd=0.
+   - The Space shows this file. `ckpt3_report.md` is no longer vendored, so the audit trail stays in the lane repo only. The README headline and the app intro are narrowed the same way.
+3. **Workflow wording.** It now says "zero objective gradient; parameters frozen only with wd=0", noting that the workflow itself trains with wd=0.01.
+4. **Workflow input envelope.**
+   - The nodes enforce: N even, 4–32; steps 20–200; n_eval from N+2 to 2048; sigma_mult 0.25–4.
+   - `test_workflow.py` runs both default and slowest-allowed inputs cold on 2 threads and asserts each is under 60 s. Default (16, 0, 150, 64, 1.0) took **30.7 s**; slowest (32, 0, 200, 2048, 4.0) took **32.8 s**.
+   - It also asserts that N=5 is rejected with an error.
+5. **RERUN.md.** Smoke time is stated as machine-dependent:
+   - about 7.4 min CPU on our laptop (2 threads);
+   - 782 s on the checker's CPU;
+   - about 80 s with the GPU visible.
+
+   The CPU-only switch is documented as `CUDA_VISIBLE_DEVICES=-1`, because an empty value is dropped on Windows.

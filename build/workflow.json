@@ -8,19 +8,19 @@
   {
    "id": "ref_N",
    "role": "reference",
-   "label": "N (latent dim, 4-64)",
+   "label": "N (latent dim, even, 4-32)",
    "asset_type": "number",
    "inputs": [
     {
      "id": "in",
-     "label": "N (latent dim, 4-64)",
+     "label": "N (latent dim, even, 4-32)",
      "type": "number"
     }
    ],
    "outputs": [
     {
      "id": "out",
-     "label": "N (latent dim, 4-64)",
+     "label": "N (latent dim, even, 4-32)",
      "type": "number"
     }
    ],
@@ -62,19 +62,19 @@
   {
    "id": "ref_steps",
    "role": "reference",
-   "label": "training steps (20-1000)",
+   "label": "training steps (20-200)",
    "asset_type": "number",
    "inputs": [
     {
      "id": "in",
-     "label": "training steps (20-1000)",
+     "label": "training steps (20-200)",
      "type": "number"
     }
    ],
    "outputs": [
     {
      "id": "out",
-     "label": "training steps (20-1000)",
+     "label": "training steps (20-200)",
      "type": "number"
     }
    ],
@@ -89,19 +89,19 @@
   {
    "id": "ref_n_eval",
    "role": "reference",
-   "label": "probe eval-set size n",
+   "label": "probe eval-set size n (N+2 to 2048)",
    "asset_type": "number",
    "inputs": [
     {
      "id": "in",
-     "label": "probe eval-set size n",
+     "label": "probe eval-set size n (N+2 to 2048)",
      "type": "number"
     }
    ],
    "outputs": [
     {
      "id": "out",
-     "label": "probe eval-set size n",
+     "label": "probe eval-set size n (N+2 to 2048)",
      "type": "number"
     }
    ],
@@ -116,19 +116,19 @@
   {
    "id": "ref_sigma_mult",
    "role": "reference",
-   "label": "wide kernel: sigma = mult x sqrt(N)",
+   "label": "wide kernel: sigma = mult x sqrt(N) (0.25-4.0)",
    "asset_type": "number",
    "inputs": [
     {
      "id": "in",
-     "label": "wide kernel: sigma = mult x sqrt(N)",
+     "label": "wide kernel: sigma = mult x sqrt(N) (0.25-4.0)",
      "type": "number"
     }
    ],
    "outputs": [
     {
      "id": "out",
-     "label": "wide kernel: sigma = mult x sqrt(N)",
+     "label": "wide kernel: sigma = mult x sqrt(N) (0.25-4.0)",
      "type": "number"
     }
    ],
