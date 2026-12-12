@@ -10,10 +10,9 @@ sys.stdout.reconfigure(encoding="utf-8")
 import results as R
 
 # Verified claim 1: our means match the p/n-corrected paper values.
-p, s2, s4 = R.paper(), R.summary("n2048"), R.summary("n4096_rescue")
-checks = [("n2048", m, s2[f"{m}_wd=0.01"], 2048, tol) for m, tol in (("lejepa", 2e-6), ("whiten", 2e-6), ("infonce", 1e-4))]
-checks.append(("n4096_rescue", "lejepa", s4["lejepa_wd=0"], 4096, 2e-6))
-for cell, m, g, N, tol in checks:
+p = R.paper()
+for (cell, m), (setting, tol) in R.VERIFIED.items():
+    g, N = R.summary(cell)[f"{m}_{setting}"], R.CELLS[cell][1]
     pred = R.predict(p[cell][m]["mean"], N, R.num_eval(cell), 8 * N)
     diff = g["r2_hz"]["mean"] - pred
     print(f"{cell:13s} {m:8s} predicted {pred:.6f} ours {g['r2_hz']['mean']:.6f} diff {diff:+.1e}")
@@ -25,6 +24,8 @@ assert not os.path.exists(os.path.join(R.NOTES, "ckpt3_report.md")), "audit-trai
 for line in R.table_sigma()[1]:
     print("sigma row:", line[:3], line[6])
 assert not R.failed_runs(), R.failed_runs()
+import render_results
+assert not render_results.stale(), "README.md table or results.json stale: run python render_results.py"
 
 os.environ["GRADIO_ANALYTICS_ENABLED"] = "False"
 from app import demo

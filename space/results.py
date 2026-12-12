@@ -15,6 +15,10 @@ CELLS = {  # cell -> (summary.json dir, N)
     "n4096_rescue": ("kaggle_n4096/n4096_rescue", 4096),
 }
 NAMES = {"lejepa": "SIGReg (LeJEPA)", "whiten": "VICReg", "infonce": "InfoNCE (σ=1)"}
+# Cells in the published verdict (notes/verdict_public.md): (cell, method) -> (our setting
+# compared, bound on |ours - p/n-corrected paper| that test_space.py enforces).
+VERIFIED = {("n2048", "lejepa"): ("wd=0.01", 2e-6), ("n2048", "whiten"): ("wd=0.01", 2e-6),
+            ("n2048", "infonce"): ("wd=0.01", 1e-4), ("n4096_rescue", "lejepa"): ("wd=0", 2e-6)}
 
 
 def _json(rel):
