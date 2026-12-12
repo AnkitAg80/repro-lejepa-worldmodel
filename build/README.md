@@ -48,7 +48,7 @@ Out-of-range values return an error instead of running. Visitors get the auto-ge
 - `requirements.txt`: pinned (Python 3.11).
 
 ## Agent trace
-Agent trace dataset: _(link added by the moderator)_
+Agent trace dataset: [https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/lejepa-agent-trace](https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/lejepa-agent-trace)
 
 ## Takeaways (written by the human participant)
 _To be written by the human participant._

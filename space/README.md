@@ -33,7 +33,7 @@ The *Verdict* tab gives the public verdict (`notes/verdict_public.md`), derived 
 Vendored copies come from the lane repo via `python vendor.py`, and `python vendor.py --check` verifies them.
 
 ## Agent trace
-Agent trace dataset: _(link added by the moderator)_
+Agent trace dataset: [https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/lejepa-agent-trace](https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/lejepa-agent-trace)
 
 ## Takeaways (written by the human participant)
 _To be written by the human participant._
