@@ -20,7 +20,7 @@
 
 ## Run
 
-Kaggle 2×T4, kernel `ankitag9818/lejepa-audit-n2048`. Grid: SIGReg (lejepa), VICReg (whiten) and InfoNCE × weight decay {0.01, 0} × seeds 0–4. Each run is 20,000 steps at batch 256. All 30 runs finished with `ok: true` in 2.77 h wall. Raw outputs are in `notes/kaggle_n2048/`.
+Kaggle 2×T4, kernel `<kaggle-account>/lejepa-audit-n2048`. Grid: SIGReg (lejepa), VICReg (whiten) and InfoNCE × weight decay {0.01, 0} × seeds 0–4. Each run is 20,000 steps at batch 256. All 30 runs finished with `ok: true` in 2.77 h wall. Raw outputs are in `notes/kaggle_n2048/`.
 
 ## Table 1 comparison
 
@@ -78,7 +78,7 @@ The 2k-step trend holds at full length. With the kernel wide enough to train, In
 
 ## Table 1, N=4096 (wd=0)
 
-Kaggle 2×T4, kernel `ankitag9818/lejepa-audit-n4096`, 7.06 h wall, all runs `ok`. Raw outputs are in `notes/kaggle_n4096/`. Batch 256 unless marked.
+Kaggle 2×T4, kernel `<kaggle-account>/lejepa-audit-n4096`, 7.06 h wall, all runs `ok`. Raw outputs are in `notes/kaggle_n4096/`. Batch 256 unless marked.
 
 | Method | Seeds | Ours, in-sample | Paper | Ours, held-out |
 |---|---|---|---|---|
